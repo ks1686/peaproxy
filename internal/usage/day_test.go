@@ -33,7 +33,9 @@ func TestDailyRollupSurvivesRingAndOmitsUnpricedCalls(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "usage.json")
 	s := Open(path)
-	day := time.Date(2026, 9, 1, 12, 0, 0, 0, time.UTC)
+	today := time.Now().UTC()
+	day := time.Date(today.Year(), today.Month(), today.Day(), 12, 0, 0, 0, time.UTC).AddDate(0, 0, -2)
+	dayKey, nextKey := day.Format("2006-01-02"), day.AddDate(0, 0, 1).Format("2006-01-02")
 	next := day.Add(24 * time.Hour)
 	cost := 0.5
 	s.Add(Event{Time: day, AccountID: "a", Provider: "openai", Status: 200, PromptTokens: 3, CompletionTokens: 5, TokensKnown: true, CostUSD: &cost})
@@ -53,9 +55,9 @@ func TestDailyRollupSurvivesRingAndOmitsUnpricedCalls(t *testing.T) {
 	var first, second DayRollup
 	for _, d := range days {
 		switch d.Day {
-		case "2026-09-01":
+		case dayKey:
 			first = d
-		case "2026-09-02":
+		case nextKey:
 			second = d
 		}
 	}
