@@ -3,7 +3,10 @@
 The main copy is `https://gitlab.peapod.fyi/ks1686/peaproxy`, and GitHub is its mirror. Never push
 to GitHub directly: a commit made only there stops the mirror.
 
-Push an annotated `v*` tag on `main` to GitLab. The mirror copies it to GitHub. The `release` workflow first runs the
+Push the release commit and its annotated `v*` tag to GitLab in one command, `git push origin main vX.Y.Z`,
+and the mirror copies both to GitHub. GitLab limits how often it mirrors, so a tag pushed right after its
+commit can stay behind. If it has not reached GitHub after a few minutes, use **Update now** under
+Settings > Repository > Mirroring repositories. The `release` workflow first runs the
 whole `ci` workflow as its `ci` job (the test matrix on Linux, macOS and
 Windows, the race job with `goreleaser check`, and the UI smoke test). The
 `goreleaser` job `needs: ci`, so nothing is built or published unless all of
