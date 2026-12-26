@@ -1,6 +1,9 @@
 # Releasing PeaProxy
 
-Push an annotated `v*` tag on `main`. The `release` workflow first runs the
+The main copy is `https://gitlab.peapod.fyi/ks1686/peaproxy`, and GitHub is its mirror. Never push
+to GitHub directly: a commit made only there stops the mirror.
+
+Push an annotated `v*` tag on `main` to GitLab. The mirror copies it to GitHub. The `release` workflow first runs the
 whole `ci` workflow as its `ci` job (the test matrix on Linux, macOS and
 Windows, the race job with `goreleaser check`, and the UI smoke test). The
 `goreleaser` job `needs: ci`, so nothing is built or published unless all of
