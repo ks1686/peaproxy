@@ -128,7 +128,9 @@ func TestFlightJoinerDoesNotInheritAnAbandonedCall(t *testing.T) {
 		time.Sleep(time.Millisecond)
 	}
 	cancel()
-	<-errc
+	if err := <-errc; err == nil {
+		t.Fatal("the abandoned call returned a result")
+	}
 	type result struct {
 		body []byte
 		err  error
