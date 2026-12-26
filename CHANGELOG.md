@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.8
+
+- Maintenance: `go-keyring` 0.2.9 and `golang.org/x/sys` 0.51.0, plus newer build and test tooling. No change in behavior.
+- The main copy of the source is now `https://gitlab.peapod.fyi/ks1686/peaproxy`. GitHub is its mirror and still builds and hosts the releases.
+
 ## 3.3.7
 
 - Routes: a pinned route's cooldown now names the pinned account. `cooldownCause` walked every account that lists the target, so `xai-grok-4.7` with the xAI account cooling reported `copilot-oauth` — the one account the request was never going to use. It is filtered the same way the candidate list is.
