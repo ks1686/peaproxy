@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.4.0
 
 - UI: the browser page is redesigned to match peapod.fyi, in light and dark. A new Overview shows what needs attention, the address to use, and the latest requests. Account status, quota and cooldowns are now together on Accounts, and cost settings are on Usage. Models can be searched. Removing an account asks first. Pages have their own addresses, so Back and reload work.
 - UI: works by keyboard and at 400% zoom, and has no known WCAG 2.2 AA problems in automated tests.
