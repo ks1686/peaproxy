@@ -19,7 +19,7 @@ coverage.html
 go.work
 go.work.sum
 
-# Node smoke runner
+# UI test tools
 scripts/node_modules/
 
 # IDE / OS

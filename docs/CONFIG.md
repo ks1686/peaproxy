@@ -101,7 +101,7 @@ cooldown rather than moving to the other provider. `account` must be an id in
 `providers`. The short form cannot pin, and saving a config never reshapes an
 unpinned route into the long form.
 
-The UI Catalog page, `POST /admin/catalog/overlay`, and `peaproxy catalog pin|rename|hide` write the same fields. Settings shows pin/rename/hide counts (edit them on Catalog).
+The UI Models page, `POST /admin/catalog/overlay`, and `peaproxy catalog pin|rename|hide` write the same fields. Settings shows pin/rename/hide counts (edit them on Catalog).
 
 ## Failover
 

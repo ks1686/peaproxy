@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- UI: the browser page is redesigned to match peapod.fyi, in light and dark. A new Overview shows what needs attention, the address to use, and the latest requests. Account status, quota and cooldowns are now together on Accounts, and cost settings are on Usage. Models can be searched. Removing an account asks first. Pages have their own addresses, so Back and reload work.
+- UI: works by keyboard and at 400% zoom, and has no known WCAG 2.2 AA problems in automated tests.
+- Tests: the UI test runs in Firefox (`scripts/ui_test.py`) instead of Playwright's Chromium.
+
 ## 3.3.8
 
 - Maintenance: `go-keyring` 0.2.9 and `golang.org/x/sys` 0.51.0, plus newer build and test tooling. No change in behavior.

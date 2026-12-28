@@ -192,7 +192,7 @@ Filters: **All | Free | Paid | Local | Subscription OAuth** (persisted in the UI
 - Hide provider / hide model: omitted from `GET /v1/models` **only**. POST routing still works unless `hide.blockRouting: true` (CPA #5995 / #5349).
 - Rich metadata: `GET /v0/catalog` and `GET /admin/catalog` (tier, modalities, privacy).
 - Vanilla `/v1/models` stays OpenAI-minimal (`id`, `object`, `owned_by`).
-- Models with `image_in` can be tried with an image URL or upload in Showcase.
+- Models with `image_in` can be tried with an image URL or upload on Try it.
 - Models tagged `image_out` (live `output_modalities` or id enrichment) are generated via `POST /v1/images/generations` when the account is an API-key OpenAI-compat adapter (`openai`, `google`/`gemini`, `xai`, `openrouter`, generic `openai_compat`, local wrappers). Showcase one-click generates. Subscription OAuth does not proxy image-out and will not send a chat completion pretending to draw.
 - Models tagged `embeddings` (live `output_modalities` of `embedding`/`embeddings`, or id containing `embed`) are proxied via `POST /v1/embeddings` on the same API-key OpenAI-compat family. Showcase can try an embedding. Subscription OAuth and Anthropic Messages-only adapters refuse clearly (no fake vectors). Quota-remaining is not a PeaProxy API.
 
