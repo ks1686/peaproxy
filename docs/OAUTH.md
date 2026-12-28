@@ -76,7 +76,7 @@ The command always prints the liability warning first. Tokens are never printed.
 peaproxy models list --filter subscription_oauth
 # with peaproxy serve running:
 curl -s http://127.0.0.1:8317/v1/models
-# then a tiny chat against a listed id (Showcase also works)
+# then a tiny chat against a listed id (Try it also works)
 ```
 
 Accounts UI: add a subscription OAuth preset (warning is shown), then **OAuth login** (shows a clickable provider URL, any device code, and polls) or **Copy CLI**. The copied login command includes the selected account ID. The job is `complete` only when the account is `oauth-ready` (a secret was stored); a persist or token-exchange failure is `error` with the real message, not a silent success. When a UI login finishes, the catalog is refreshed, so the new account's models list without a restart. OpenAI/Codex's choice between loopback and `--device` remains CLI-only; the UI uses the configured adapter flow.
@@ -132,8 +132,8 @@ These are accepted 1.6.x / 1.0 residuals — [V1.md](V1.md), [PLAN.md](PLAN.md).
 **Done on Mac (not CI):** Claude Pro/Max and Enterprise (`--provider anthropic`) and ChatGPT/Codex (`--provider openai`) subscription OAuth login + a tiny completion (Enterprise: OpenCode tool-call turns, 2026-09-29). Do not treat this as GitHub Actions coverage.
 
 1. `peaproxy auth login --provider anthropic` — complete browser login. If this returns HTTP 403/Cloudflare, use an API key instead (see Residual gaps).
-2. `peaproxy serve` and Catalog filter **Subscription OAuth**.
-3. Showcase a listed Claude model (short prompt).
+2. `peaproxy serve` and the Models filter **Subscriptions**.
+3. On Try it, use a listed Claude model (short prompt).
 4. Repeat for `--provider openai` (Plus/Pro/Codex). Confirm `Chatgpt-Account-Id` is not logged.
 5. Repeat for `--provider gemini`, then `--provider xai` (device code), then `--provider copilot` (GitHub device code; Copilot subscription required).
 6. Confirm `peaproxy auth login --provider anthropic --print-url` prints a PKCE URL without waiting.

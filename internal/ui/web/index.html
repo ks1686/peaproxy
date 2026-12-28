@@ -3,29 +3,33 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PeaProxy</title>
+  <meta name="color-scheme" content="light dark" />
+  <title>peaproxy</title>
   <link rel="icon" href="/favicon.ico" type="image/png" />
   <link rel="stylesheet" href="/ui/styles.css" />
 </head>
 <body>
-  <div id="lan-banner" class="banner" hidden></div>
+  <a class="skip-link" href="#page">Skip to content</a>
   <header>
-    <h1>PeaProxy</h1>
-    <p class="tagline">Local multi-provider AI gateway · 127.0.0.1:8317</p>
+    <a class="brand" href="#overview"><picture><source srcset="/ui/mark-on-light.svg" media="(prefers-color-scheme: light)" /><img src="/ui/mark.svg" width="44" height="33" alt="" /></picture>peaproxy</a>
+    <nav aria-label="Main">
+      <a href="#overview" data-page="overview">Overview</a>
+      <a href="#accounts" data-page="accounts">Accounts</a>
+      <a href="#models" data-page="models">Models</a>
+      <a href="#try" data-page="try">Try it</a>
+      <a href="#apps" data-page="apps">Apps</a>
+      <a href="#usage" data-page="usage">Usage</a>
+      <a href="#requests" data-page="requests">Requests</a>
+      <a href="#settings" data-page="settings">Settings</a>
+    </nav>
+    <p id="version"></p>
   </header>
-  <nav>
-    <button data-page="accounts" class="active">Accounts</button>
-    <button data-page="catalog">Catalog</button>
-    <button data-page="showcase">Showcase</button>
-    <button data-page="clients">Clients</button>
-    <button data-page="policy">Policy</button>
-    <button data-page="health">Health</button>
-    <button data-page="requests">Request log</button>
-    <button data-page="settings">Settings</button>
-  </nav>
-  <main id="page"></main>
-  <div id="toasts" class="toasts" aria-live="polite"></div>
-  <footer>Hide is listing-only · Subscription OAuth is at-your-own-risk · MIT</footer>
-  <script src="/ui/app.js"></script>
+  <div class="body">
+    <div id="lan-banner" class="note warn" hidden></div>
+    <main id="page" tabindex="-1"></main>
+  </div>
+  <div id="toasts" role="status"></div>
+  <dialog id="ask" aria-labelledby="ask-title"><form method="dialog"><h2 id="ask-title"></h2><p id="ask-text"></p><div class="row"><button class="btn" value="yes" id="ask-yes"></button><button class="btn quiet" value="no">Keep it</button></div></form></dialog>
+  <script type="module" src="/ui/app.js"></script>
 </body>
 </html>

@@ -1,8 +1,7 @@
 {
   "name": "peaproxy-scripts",
   "private": true,
-  "type": "module",
   "devDependencies": {
-    "playwright": "1.66.1"
+    "axe-core": "4.14.1"
   }
 }

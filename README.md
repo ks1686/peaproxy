@@ -2,7 +2,7 @@
 
 Local multi-provider AI gateway in Go: **API keys + free/local providers + subscription OAuth** (Claude, Codex, Gemini/Antigravity, xAI, Kimi, Meta Muse, GitHub Copilot, Kilo, MiniMax, Poe, Z.AI Coding Plan). OpenAI-, Claude-, and Responses-shaped localhost endpoints, a **live model catalog** (no hand-maintained allowlist), a CLI, and a browser UI.
 
-Status: **v3.3.0** on main ([CHANGELOG](CHANGELOG.md#330)). Schema stays 1. v3 routing and cost behavior is in [docs/V3.md](docs/V3.md). The v2 request engine is in [docs/V2.md](docs/V2.md).
+Status: **v3.4.0** on main ([CHANGELOG](CHANGELOG.md#340)). Schema stays 1. v3 routing and cost behavior is in [docs/V3.md](docs/V3.md). The v2 request engine is in [docs/V2.md](docs/V2.md).
 
 **Liability:** subscription OAuth **may violate provider terms** and can ban the account. PeaProxy authors are **not liable**. The official path is an **API key**. Details: [docs/OAUTH.md](docs/OAUTH.md).
 
@@ -57,7 +57,7 @@ Alternatively, install the latest release tag with Go, or pin one:
 
 ```bash
 go install github.com/ks1686/peaproxy/cmd/peaproxy@latest
-# @latest is the highest release tag (v3.3.0).
+# @latest is the highest release tag (v3.4.0).
 peaproxy --version
 peaproxy serve
 ```
@@ -70,31 +70,23 @@ go run ./cmd/peaproxy serve   # from a clone
 
 Open http://127.0.0.1:8317/
 
+![Overview](docs/screenshots/overview.png)
+
+**Overview**: what needs attention, your address, and the latest requests.
+
 ![Accounts](docs/screenshots/accounts.png)
 
-First-run **Accounts** — local / API-key onboarding CTAs first. Subscription OAuth is last-resort (**ToS/ban risk**; authors are not liable).
+**Accounts**: add a local model, an API key or a subscription, and see which ones work. Subscriptions are a last resort (**ToS/ban risk**; authors are not liable).
 
-![Catalog](docs/screenshots/catalog.png)
+![Models](docs/screenshots/models.png)
 
-**Catalog** — live `ListModels` with pin/rename overlays. `image_out` is a modality tag on the row (here `gpt-image-1`).
+**Models**: the live list, with search, pin, hide and rename.
 
-![Showcase](docs/screenshots/showcase.png)
+![Requests](docs/screenshots/requests.png)
 
-**Showcase** — `image_out` one-click generate via `POST /v1/images/generations` (never faked as chat). The lime square is a throwaway mock upstream, not a photoreal generator.
+**Requests**: an optional log with keys and tokens removed.
 
-![Request log](docs/screenshots/requests.png)
-
-**Request log** — opt-in redacted inspector (`requestLog: true` or the Settings / Request log toggle).
-
-![Settings](docs/screenshots/settings.png)
-
-**Settings** — loopback bind, secret backend, request-log toggle, catalog overlay counts. Tokens and API keys are not shown.
-
-![Health](docs/screenshots/health.png)
-
-**Health** — adapter `ListModels` status and cooldown overlay.
-
-Captured from live `peaproxy serve` plus a local OpenAI-compat mock (`scripts/capture-readme-screenshots.mjs`). No API keys or OAuth tokens appear in the images.
+The page follows your system's light or dark setting and makes no outside requests. Pictures come from `python3 scripts/ui_test.py --shots docs/screenshots`, using made-up accounts.
 
 ## Feature matrix (v3)
 
@@ -111,9 +103,9 @@ Captured from live `peaproxy serve` plus a local OpenAI-compat mock (`scripts/ca
 | `POST /v1/chat/completions` stream + non-stream | Shipped; translated SSE emits `finish_reason` before `[DONE]`. Cross-wire thinking/reasoning is `reasoning_opaque` on the assistant message (stripped before OpenAI-compat upstreams) |
 | `POST /v1/messages` true Anthropic SSE | Shipped. Translated streams (non-Claude models) carry usage, stream tool calls as `tool_use` blocks, and report `max_tokens` on truncation |
 | `POST /v1/responses` (Codex native or translated) | Shipped — Codex OAuth is a tools surface (pass-through); other adapters round-trip function tools via chat, without executing them |
-| Vision-in Showcase (URL / upload) | Shipped |
-| Image-out / `POST /v1/images/generations` and `/v1/images/edits` | **Shipped** for API-key OpenAI-compat when the catalog tags `image_out`. Showcase generates. OAuth adapters refuse clearly (no fake chat) |
-| Embeddings / `POST /v1/embeddings` | **Shipped** for API-key OpenAI-compat when the catalog tags `embeddings`. Showcase can try. OAuth / Messages-only adapters refuse clearly (no fake vectors) |
+| Vision-in on Try it (URL / upload) | Shipped |
+| Image-out / `POST /v1/images/generations` and `/v1/images/edits` | **Shipped** for API-key OpenAI-compat when the catalog tags `image_out`. Try it generates. OAuth adapters refuse clearly (no fake chat) |
+| Embeddings / `POST /v1/embeddings` | **Shipped** for API-key OpenAI-compat when the catalog tags `embeddings`. Try it can test them. OAuth / Messages-only adapters refuse clearly (no fake vectors) |
 | Quota remaining | **Shipped** when the provider reports it (rate-limit headers; OpenRouter `GET /key`). Unknown remaining is omitted, never invented as 0 or unlimited |
 | API keys + custom OpenAI-compat | Shipped |
 | Free/local presets (Ollama, LM Studio, llama.cpp, vLLM, Jan, GPT4All, Groq, Cerebras, HF, NIM, Workers AI, Ollama Cloud, SambaNova, Zen, OpenRouter) | Shipped |
@@ -141,8 +133,8 @@ Adapters and URLs: [docs/PROVIDERS.md](docs/PROVIDERS.md). Plan phases: [docs/PL
 ## Quick start
 
 1. **Accounts** — pick a preset. Official **API key** and **local** presets first. OAuth presets show a ban-risk warning. Workers AI needs an account id (`CLOUDFLARE_ACCOUNT_ID`). Presets show the env var **name** they expect and whether it is set (never the value).
-2. **Catalog** — live `ListModels`. Hide is listing-only (CPA #5995). Optional pin/rename. Filters persist in the UI.
-3. **Showcase** — try a prompt; `image_in` models accept an image URL or upload. `image_out` one-click generates via `/v1/images/generations` when the account can proxy it. `embeddings` models try via `/v1/embeddings`.
+2. **Models** — live `ListModels`. Hide is listing-only (CPA #5995). Optional pin/rename. Filters persist in the UI.
+3. **Try it** — try a prompt; `image_in` models accept an image URL or upload. `image_out` one-click generates via `/v1/images/generations` when the account can proxy it. `embeddings` models try via `/v1/embeddings`.
 4. **Request log** — opt-in redacted inspector (`requestLog: true` or the UI toggle).
 5. Point Cursor / OpenCode / Claude Code / Pi / Continue / Cline / Amp / Droid at the local base URL (`peaproxy clients show …`).
 
@@ -179,7 +171,7 @@ First `serve` writes `~/.config/peaproxy/config.yaml` if missing. Example: [conf
 | `auth` | Subscription OAuth (`--provider anthropic\|openai\|gemini\|xai\|kimi\|kimi-ai\|meta\|copilot\|kilo\|minimax\|poe\|zai`). Prints ToS/ban-risk warning. Kilo, MiniMax, Poe, and Z.AI are **untested**. `--print-url` / `--device` / `--no-browser`. Poe refuses `--print-url` because its callback port is ephemeral. Prefer API keys. Factory is **not yet**. Qwen login was removed (discontinued 2026-04-15). OpenCode Go is an API key (`--provider opencode-go` explains). GitLab Duo is not shipped. |
 | `accounts` | Configured provider accounts (`list` / `add <preset>`) |
 | `models` | Live catalog (`--filter all\|free\|paid\|local\|subscription_oauth`) |
-| `catalog` | Listing overlays (`pin` / `rename` / `hide`) matching the Catalog UI |
+| `catalog` | Listing overlays (`pin` / `rename` / `hide`) matching the Models page |
 | `requests` | Opt-in inspector (`tail` when `requestLog` is on) |
 | `health` | Adapter health / quota remaining / cooldowns matching `GET /admin/health` |
 | `optimization` | `status` prints the effective optimization policy and what the spend ledger can measure; `explain <model>` prints how a model would route and which accounts are out and why. Both read-only |
@@ -221,7 +213,7 @@ The live catalog is not consulted — run `peaproxy models list` for that.
 | `POST /v1/responses` | Codex / OpenAI Responses: native tools pass-through for Codex OAuth (`store: false`; omit `stream_options` / `max_output_tokens`); other adapters round-trip function tools via chat |
 | `POST /v1/images/generations` and `/v1/images/edits` | OpenAI Images API for models tagged `image_out`; refused (no chat fake) otherwise |
 | `POST /v1/embeddings` | OpenAI Embeddings API for models tagged `embeddings`; refused (no chat fake) otherwise |
-| `GET /` | UI: Accounts, Catalog, Showcase, Clients, Health, Request log, Settings |
+| `GET /` | UI: Overview, Accounts, Models, Try it, Apps, Usage, Requests, Settings |
 | `GET /healthz` | Liveness (includes LAN warning flags; no admin token) |
 | `GET /admin/health` | Bind, **adapter health**, **quota remaining** (null/omitted when unknown), **account cooldowns** with remaining time (token required off loopback) |
 | `GET /admin/quota` | Per-account quota remaining plus the provider honesty matrix |
