@@ -62,7 +62,7 @@ peaproxy --version
 peaproxy serve
 ```
 
-Requires Go 1.26+ for `go install` (`go 1.26.9` in `go.mod`). Tagged releases (`v*`) also publish linux/darwin/windows **amd64 + arm64** binaries via GoReleaser ([GitHub Releases](https://github.com/ks1686/peaproxy/releases)), and the Homebrew cask, Scoop manifest, and AUR `peaproxy-bin` package are generated from the same tag. macOS GitHub Release / Homebrew cask binaries are Developer ID signed and notarized ([docs/RELEASING.md](docs/RELEASING.md)).
+Requires Go 1.26+ for `go install` (`go 1.26.9` in `go.mod`). Tagged releases (`v*`) also publish linux/darwin/windows **amd64 + arm64** binaries via GoReleaser ([GitHub Releases](https://github.com/ks1686/peaproxy/releases)), and the Homebrew cask and Scoop manifest are generated from the same tag; the AUR package `peaproxy-bin` follows from it. macOS GitHub Release / Homebrew cask binaries are Developer ID signed and notarized ([docs/RELEASING.md](docs/RELEASING.md)).
 
 ```bash
 go run ./cmd/peaproxy serve   # from a clone

@@ -32,14 +32,8 @@ checksum:
   name_template: checksums.txt
 
 # ── Retry policy ──────────────────────────────────────────────────────────────
-# aur.archlinux.org regularly drops SSH connections, and a failed AUR push is
-# otherwise only retried on the next tag. Five attempts with backoff covers the
-# transient cases without holding up the release: the worst case adds about
-# four minutes to a 60m-timeout job.
-#
-# Blast radius is small: it is read by the git client (clone and push, retried
-# on network errors only) and by the GitHub API client (retried only on
-# retriable answers such as a rate limit). Nothing retries a real failure.
+# Read by the GitHub API client and only for retriable answers such as a rate
+# limit. Nothing retries a real failure.
 retry:
   attempts: 5
   delay: 15s
@@ -118,36 +112,6 @@ scoops:
     description: "Localhost multi-provider AI gateway with API keys, local runtimes, and optional subscription OAuth."
     license: MIT
     skip_upload: '{{ if isEnvSet "SCOOP_BUCKET_GITHUB_TOKEN" }}{{ if .Env.SCOOP_BUCKET_GITHUB_TOKEN }}auto{{ else }}true{{ end }}{{ else }}true{{ end }}'
-
-# ── AUR (peaproxy-bin) ────────────────────────────────────────────────────────
-# Generates PKGBUILD + .SRCINFO from the linux amd64/arm64 archives (sha256
-# read from the artifacts, not re-downloaded) and pushes them to
-# aur.archlinux.org over SSH. The binary is installed to /usr/bin/peaproxy, so
-# config and state stay in the same ~/.config/peaproxy a Homebrew or go install
-# build uses.
-#
-# The package is named peaproxy-bin (pre-compiled binary) and provides /
-# conflicts peaproxy, so it can never sit next to a source build.
-#
-# Requires secret: AUR_KEY (passphrase-free ed25519 private key whose public
-# half is on the AUR account). Unset or empty → skip upload so the rest of the
-# release still publishes.
-#
-# -4 / AddressFamily=inet: AUR's ssh endpoint answers on IPv4 only from some
-# CI networks and the IPv6 attempt stalls until it returns the "down due to
-# maintenance" banner.
-#
-# Install after setup:
-#   paru -Sy peaproxy-bin
-aurs:
-  - name: peaproxy-bin
-    git_url: "ssh://aur@aur.archlinux.org/peaproxy-bin.git"
-    private_key: "{{ .Env.AUR_KEY }}"
-    git_ssh_command: 'ssh -4 -i "{{ .KeyPath }}" -o AddressFamily=inet -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -F /dev/null'
-    homepage: "https://github.com/ks1686/peaproxy"
-    description: "Localhost multi-provider AI gateway with API keys, local runtimes, and optional subscription OAuth"
-    license: MIT
-    skip_upload: '{{ if isEnvSet "AUR_KEY" }}{{ if .Env.AUR_KEY }}auto{{ else }}true{{ end }}{{ else }}true{{ end }}'
 
 changelog:
   sort: asc

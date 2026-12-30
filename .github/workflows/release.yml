@@ -1,5 +1,7 @@
 name: release
 
+# The AUR package is not published here: scripts/aur/publish.sh does that from the
+# machine that makes the release, so that key is never a CI secret. See docs/RELEASING.md.
 on:
   push:
     tags:
@@ -50,10 +52,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
-          # Both publishers no-op (skip_upload) when their secret is empty, so
-          # GitHub Releases and the cask still publish without them.
+          # The Scoop publisher is a no-op (skip_upload) when its secret is empty,
+          # so GitHub Releases and the cask still publish without it.
           SCOOP_BUCKET_GITHUB_TOKEN: ${{ secrets.SCOOP_BUCKET_GITHUB_TOKEN }}
-          AUR_KEY: ${{ secrets.AUR_KEY }}
           # Developer ID Application (.p12 base64) + App Store Connect API key.
           # When MACOS_SIGN_P12 is unset, GoReleaser skips notarize.macos.
           MACOS_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
