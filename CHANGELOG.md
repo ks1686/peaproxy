@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.1
+
+- Maintenance: PeaProxy itself works as before. Release tags are signed with a new key, `SHA256:78K5dvVmhPBb34YnPipfV3UjYeoDJzWWQIF+vDkcqXk`, and the AUR package is published with it instead of from GitHub Actions.
+
 ## 3.4.0
 
 - UI: the browser page is redesigned to match peapod.fyi, in light and dark. A new Overview shows what needs attention, the address to use, and the latest requests. Account status, quota and cooldowns are now together on Accounts, and cost settings are on Usage. Models can be searched. Removing an account asks first. Pages have their own addresses, so Back and reload work.
