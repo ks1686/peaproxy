@@ -3,7 +3,7 @@
 The main copy is `https://gitlab.peapod.fyi/ks1686/peaproxy`, and GitHub is its mirror. Never push
 to GitHub directly: a commit made only there stops the mirror.
 
-Push the release commit and its annotated `v*` tag to GitLab in one command, `git push origin main vX.Y.Z`,
+Push the release commit and its signed `v*` tag ([the release key](#the-release-key)) to GitLab in one command, `git push origin main vX.Y.Z`,
 and the mirror copies both to GitHub. GitLab limits how often it mirrors, so a tag pushed right after its
 commit can stay behind. If it has not reached GitHub after a few minutes, use **Update now** under
 Settings > Repository > Mirroring repositories. The `release` workflow first runs the
@@ -14,9 +14,29 @@ it passes. GoReleaser then builds linux/darwin/windows × amd64/arm64,
 publishes GitHub Release archives, and on stable tags pushes the Homebrew cask
 to `ks1686/homebrew-tap` when `HOMEBREW_TAP_GITHUB_TOKEN` is set. The same tag
 also publishes a Scoop manifest to `ks1686/scoop-bucket`
-(`SCOOP_BUCKET_GITHUB_TOKEN`) and the AUR package `peaproxy-bin` (`AUR_KEY`).
-Each publisher skips itself when its secret is empty, so a release never
-breaks over a missing token.
+(`SCOOP_BUCKET_GITHUB_TOKEN`). Each publisher skips itself when its secret is
+empty, so a release never breaks over a missing token. The AUR package
+`peaproxy-bin` follows from the machine that makes the release.
+
+```bash
+peapod-key check                          # stop here if this fails
+peapod-key tag vX.Y.Z -m "PeaProxy X.Y.Z"
+git push origin main vX.Y.Z
+# when the release workflow on GitHub is done; not for a prerelease:
+peapod-key run scripts/aur/publish.sh X.Y.Z
+```
+
+## The release key
+
+One SSH key, "pea pod", signs the tags and pushes the AUR package, from whichever
+machine makes the release. Its fingerprint is
+`SHA256:78K5dvVmhPBb34YnPipfV3UjYeoDJzWWQIF+vDkcqXk`. The private half is never a
+file or a CI secret: an SSH agent holds it, and `RELEASE_AGENT` is the socket of
+that agent. The maintainer's `peapod-key` command finds the agent and tests a real
+signature. Without that command, set `RELEASE_AGENT` by hand, and sign with `SSH_AUTH_SOCK="$RELEASE_AGENT"`,
+`gpg.format=ssh`, `user.signingkey=~/.ssh/peapod_release.pub` and
+`Pea Pod <k.smires101@peapod.fyi>`; GitLab shows only that address as verified.
+Tags up to `v3.4.0` are older than this key and stay as they are.
 
 ## macOS Developer ID + notarization
 
@@ -60,7 +80,6 @@ Already required for the package publishers (repository secrets):
 | --- | --- |
 | `HOMEBREW_TAP_GITHUB_TOKEN` | fine-grained PAT with Contents: read+write on `ks1686/homebrew-tap` |
 | `SCOOP_BUCKET_GITHUB_TOKEN` | fine-grained PAT with Contents: read+write on `ks1686/scoop-bucket` |
-| `AUR_KEY` | passphrase-free ed25519 private key for the AUR account (see below) |
 
 GoReleaser’s notarize step maps to the usual ASC API fields
 (`APPLE_API_KEY_ID` / `APPLE_API_ISSUER_ID` / `APPLE_API_KEY_PATH` or a
@@ -142,73 +161,26 @@ the release still publishes.
 
 ## AUR (`peaproxy-bin`)
 
-GoReleaser's `aurs` block generates `PKGBUILD` + `.SRCINFO` from the linux
-amd64/arm64 archives — sha256 comes from the artifacts, the tarballs are not
-re-downloaded — and pushes both over SSH to
-`ssh://aur@aur.archlinux.org/peaproxy-bin.git` on `master`. The package
-installs `peaproxy` to `/usr/bin/peaproxy` and carries
+`scripts/aur/publish.sh` fills the version and the checksums of the GitHub
+release into `scripts/aur/peaproxy-bin/` (`PKGBUILD` and `SRCINFO`) and pushes
+both to `ssh://aur@aur.archlinux.org/peaproxy-bin.git` with the release key. The
+package installs `peaproxy` to `/usr/bin/peaproxy` and carries
 `provides=('peaproxy')` / `conflicts=('peaproxy')`, so it can never sit next to
 a source build. Config stays in `~/.config/peaproxy`, the same path a Homebrew
 or `go install` build uses.
 
-AUR is slower and flakier than the GitHub API path, so:
+```bash
+peapod-key run scripts/aur/publish.sh X.Y.Z --dry-run   # everything except the push
+peapod-key run scripts/aur/publish.sh X.Y.Z
+```
 
-- `retry: {attempts: 5, delay: 15s, max_delay: 2m}` in `.goreleaser.yaml`
-  covers the transient SSH drops on clone and push (worst case ~4 min inside
-  the job's 60m timeout).
-- The pipe sets `ContinueOnError`, and `skip_upload` is `auto` on stable tags /
-  `true` when `AUR_KEY` is empty, so AUR can never fail a release.
-- A missed push self-heals on the next tag. If a release's AUR push did not
-  land, re-run it by tagging the next patch, not the whole workflow — a re-run
-  of the release job would hit `already_exists` on the GitHub Release.
-- `git_ssh_command` forces IPv4 (`-4`, `AddressFamily=inet`): some CI networks
-  reach AUR over IPv6, stall, and get the "down due to maintenance" banner.
-
-One-time setup:
-
-1. AUR account and a dedicated SSH key, if not already there for `genv`:
-
-   ```bash
-   ssh-keygen -t ed25519 -C "aur" -f ~/.ssh/aur
-   # no passphrase — the CI key must open without a prompt
-   ```
-
-   Add the **public** key at <https://aur.archlinux.org/account/> → SSH keys.
-
-2. Create the `peaproxy-bin` package. AUR takes the first push into a name it
-   has not seen before, but seeding the repo locally means the namespace (and
-   its web page) exists before the next tag, and you push a PKGBUILD you have
-   already read. For the first push there is no release page to copy from yet,
-   so generate one:
-
-   ```bash
-   goreleaser release --clean --snapshot --skip=publish
-   cat dist/aur/peaproxy-bin.pkgbuild   # replace the 2.0.9-SNAPSHOT-… version
-   cat dist/aur/peaproxy-bin.srcinfo    # with a real tag, e.g. 2.0.9
-   ```
-
-   Then seed AUR with those two files:
-
-   ```bash
-   git clone https://aur.archlinux.org/peaproxy-bin.git /tmp/aur-pkg
-   cd /tmp/aur-pkg
-   # paste PKGBUILD + .SRCINFO
-   git add PKGBUILD .SRCINFO
-   git commit -m "Initial release v2.0.9"
-   git remote set-url origin ssh://aur@aur.archlinux.org/peaproxy-bin.git
-   GIT_SSH_COMMAND="ssh -4 -i ~/.ssh/aur -o AddressFamily=inet" git push origin master
-   ```
-
-   Every later PKGBUILD comes from the release job, or by hand from
-   <https://aur.archlinux.org/packages/peaproxy-bin>. Never leave `SKIP` in a
-   sha256 line: AUR flags the package as untrustworthy.
-
-3. Add the private key to `ks1686/peaproxy` (the same `AUR_KEY` value `genv`
-   uses is fine):
-
-   ```bash
-   gh secret set AUR_KEY < ~/.ssh/aur
-   ```
+- It needs the GitHub release to exist, and refuses prereleases and older versions.
+- The AUR often drops connections. The script tries five times, over IPv4 only,
+  and can be run again: a package that is already up to date is left alone.
+- The AUR's host key is pinned in `scripts/aur/known_hosts`. Compare a new one
+  with the fingerprints on <https://aur.archlinux.org/> before changing it.
+- A change to `PKGBUILD` usually needs the same change in `SRCINFO`; on Arch,
+  `makepkg --printsrcinfo` shows what it should be.
 
 Verify from an Arch machine once the next stable tag lands:
 
@@ -234,6 +206,4 @@ Inspect the generated package metadata without publishing anything:
 goreleaser check
 goreleaser release --clean --snapshot --skip=publish
 cat dist/scoop/peaproxy.json        # 64bit + arm64, hashes from checksums.txt
-cat dist/aur/peaproxy-bin.pkgbuild  # source_/sha256sums_ per arch
-cat dist/aur/peaproxy-bin.srcinfo   # tab-indented, AUR requires it
 ```
